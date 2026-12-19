@@ -18,7 +18,7 @@ npm install
 npm run start:dev
 ```
 
-Backend runs at `http://localhost:3000/api`.
+Backend runs at `http://localhost:3333/api`.
 
 ### 2. Frontend
 
