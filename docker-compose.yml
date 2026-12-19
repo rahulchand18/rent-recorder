@@ -1,4 +1,17 @@
 services:
+  db:
+    image: mongo:7
+    ports:
+      - "27013:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   backend:
     build:
       context: ./backend
@@ -8,8 +21,10 @@ services:
       - ./backend/.env
     environment:
       PORT: 3333
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      MONGODB_URI: mongodb://db:27017/rent_recorder
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
   frontend:
@@ -22,3 +37,6 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+
+volumes:
+  mongo_data:
